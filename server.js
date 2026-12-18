@@ -12,7 +12,8 @@ const DB_FILE = 'krushi.db';
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(__dirname));
+
 
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
