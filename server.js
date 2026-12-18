@@ -12,7 +12,7 @@ const DB_FILE = 'krushi.db';
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
-app.use(express.static(__dirname));
+app.use(express.static('public'));
 
 
 
