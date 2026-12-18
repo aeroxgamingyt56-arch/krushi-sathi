@@ -14,6 +14,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
 app.use(express.static('public'));
 
+
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 
 app.use(session({
