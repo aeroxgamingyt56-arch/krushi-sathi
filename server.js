@@ -7,7 +7,7 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_SECRET = process.env.ADMIN_SECRET || 'Admin@1234';
+const ADMIN_SECRET = process.env.ADMIN_SECRET || 'Admin@123';
 
 // Connect to permanent Turso Cloud SQLite Database
 const db = createClient({
