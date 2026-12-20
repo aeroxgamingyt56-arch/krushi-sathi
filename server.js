@@ -72,9 +72,10 @@ async function initTables() {
 
 // --- LIVE WEATHER PROXY (Bypasses Windows 8.1 SSL/CORS issues) ---
 app.get('/api/weather', async (req, res) => {
-    const { lat, lon } = req.query;
+    const lat = req.query.lat;
+    const lon = req.query.lon;
     try {
-        const url = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
+        const url = 'https://open-meteo.com' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto';
         const response = await fetch(url);
         const data = await response.json();
         res.json(data);
@@ -82,6 +83,7 @@ app.get('/api/weather', async (req, res) => {
         res.status(500).json({ error: 'Weather fetch failed' });
     }
 });
+
 
 
 // --- REGISTER ---
