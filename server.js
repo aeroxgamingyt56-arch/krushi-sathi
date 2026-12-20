@@ -71,16 +71,26 @@ async function initTables() {
 }
 
 // --- LIVE WEATHER PROXY (Bypasses Windows 8.1 SSL/CORS issues) ---
+// --- LIVE WEATHER PROXY (Bypasses Windows 8.1 SSL/CORS issues) ---
 app.get('/api/weather', async (req, res) => {
-    const lat = req.query.lat;
-    const lon = req.query.lon;
+    const { lat, lon } = req.query;
+
+    if (!lat || !lon) {
+        return res.status(400).json({ error: 'Missing lat or lon parameters' });
+    }
+
     try {
-        const u = ['https:/', 'https://open-meteo.com', 'v1'].join('/');
-        const q = 'forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto';
-        const response = await fetch(u + '/' + q);
+        const apiUrl = `https://open-meteo.com{encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+            throw new Error(`Open-Meteo HTTP ${response.status}`);
+        }
+
         const data = await response.json();
         res.json(data);
     } catch (err) {
+        console.error('Weather proxy error:', err.message);
         res.status(500).json({ error: 'Weather fetch failed' });
     }
 });
