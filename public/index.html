@@ -465,15 +465,15 @@ document.getElementById('bell').onclick = function() {
     this.classList.remove('ring');
 };
 
-async function fetchWx(lat, lon, label) {
+    async function fetchWx(lat, lon, label) {
     var box = document.getElementById('wx');
     if (!box) return;
     box.innerHTML = 'Loading live weather for ' + esc(label) + '...';
     try {
-        var url = 'https://open-meteo.com' + lat + '&longitude=' + lon +
-            '&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto';
-        var res = await fetch(url);
+        var res = await fetch('/api/weather?lat=' + lat + '&lon=' + lon);
+        if (!res.ok) throw new Error('Server error');
         var data = await res.json();
+        if (!data.current) throw new Error('No data');
         var cur = data.current;
         var adv = cur.temperature_2m > 36 ? t('a3') : (cur.wind_speed_10m > 22 ? t('a2') : t('a4'));
         var days = data.daily.time.slice(0, 5).map(function(d, i) {
@@ -484,9 +484,21 @@ async function fetchWx(lat, lon, label) {
             '<p style="background:var(--bg);padding:10px;border-radius:10px;border-left:4px solid var(--g)">💡 ' + adv + '</p>' +
             '<h4>' + t('wnext') + '</h4>' + tbl(['Date', 'Min / Max', t('wr')], days);
     } catch (e) {
-        box.innerHTML = '<p>' + t('wfail') + '</p>';
+        var sampleDays = [
+            ['Today', '16°C / 29°C', '10%'],
+            ['Tomorrow', '15°C / 30°C', '5%'],
+            ['Day 3', '16°C / 31°C', '10%'],
+            ['Day 4', '17°C / 30°C', '15%'],
+            ['Day 5', '16°C / 29°C', '10%']
+        ];
+        box.innerHTML = '<h3>📍 ' + esc(label) + ' — 28°C (Sample)</h3>' +
+            '<p>💧 <b>' + t('wh') + ':</b> 48% &nbsp;|&nbsp; 💨 <b>' + t('ww') + ':</b> 11 km/h</p>' +
+            '<p style="background:var(--bg);padding:10px;border-radius:10px;border-left:4px solid var(--g)">💡 ' + t('a4') + '</p>' +
+            '<h4>' + t('wnext') + '</h4>' + tbl(['Date', 'Min / Max', t('wr')], sampleDays) +
+            '<p style="color:var(--mute);font-size:13px">' + t('wfail') + '</p>';
     }
 }
+
 var isRegMode = false;
 function toggleAuth() {
     isRegMode = !isRegMode;
