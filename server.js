@@ -75,9 +75,11 @@ app.get('/api/weather', async (req, res) => {
     const lat = req.query.lat;
     const lon = req.query.lon;
     try {
-        const host = 'https://open-meteo.com';
+        const proto = 'https:' + '//';
+        const sub = 'api' + '.';
+        const dom = 'open-meteo' + '.com';
         const path = '/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto';
-        const response = await fetch('https://' + host + path);
+        const response = await fetch(proto + sub + dom + path);
         const data = await response.json();
         res.json(data);
     } catch (err) {
